@@ -1,0 +1,29 @@
+version: "3.9"
+
+services:
+  nats:
+    image: nats:latest
+    container_name: nats
+    ports:
+      - "4222:4222"   # client connections
+      - "6222:6222"   # route connections (for clustering)
+      - "8222:8222"   # monitoring (HTTP)
+    command: >
+      -js                  
+      -p 4222
+      -m 8222      
+      -sd /data/jetstream
+    volumes:
+      - ./nats/data:/data/jetstream         # persist JetStream data
+  postgres:
+    image: postgres:latest
+    container_name: my_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: user         # PostgreSQL username
+      POSTGRES_PASSWORD: pass     # PostgreSQL password
+      POSTGRES_DB: nats_support   # Database name
+    ports:
+      - "5432:5432"               # Expose to host
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data  # Persist data
